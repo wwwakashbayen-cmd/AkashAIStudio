@@ -431,29 +431,77 @@ public class MainActivity extends Activity {
         setContentView(layout);
     }
 
+
+    String getSelectedEditor() {
+        return getSharedPreferences(
+            "AkashAISettings", MODE_PRIVATE
+        ).getString("editor_package", "");
+    }
+
+    String getSelectedEditorName() {
+        return getSharedPreferences(
+            "AkashAISettings", MODE_PRIVATE
+        ).getString("editor_name", "No Editor Selected");
+    }
+
     void editorScreen() {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(1);
         layout.setPadding(22,25,22,25);
         layout.setBackgroundColor(Color.WHITE);
 
-        layout.addView(text(
-            "EDITOR AI",
-            25,blue,true
-        ));
+        layout.addView(text("MY SELECTED EDITOR",24,blue,true));
+        layout.addView(space(15));
 
-        layout.addView(space(12));
+        String pkg = getSelectedEditor();
 
-        layout.addView(text(
-            "বস, আপনার ভিডিও এডিট করার জন্য "
-            + "একটি Editor App নির্বাচন করুন।",
-            15,dark,false
-        ));
+        if(!pkg.isEmpty()) {
+            try {
+                ImageView icon = new ImageView(this);
+                icon.setImageDrawable(
+                    getPackageManager().getApplicationIcon(pkg)
+                );
 
-        Button choose = button("SELECT EDITOR APP");
+                LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(110,110);
+                params.gravity = Gravity.CENTER;
+                layout.addView(icon,params);
+
+                TextView name = text(
+                    getSelectedEditorName(),20,dark,true
+                );
+                name.setGravity(Gravity.CENTER);
+                layout.addView(name);
+
+                TextView status = text(
+                    "✓ SELECTED EDITOR",
+                    13,Color.rgb(20,140,70),true
+                );
+                status.setGravity(Gravity.CENTER);
+                layout.addView(status);
+
+            } catch(Exception e) {
+                layout.addView(text(getSelectedEditorName(),18,dark,true));
+            }
+        } else {
+            layout.addView(text(
+                "এখনো কোনো Editor App নির্বাচন করা হয়নি।",
+                15,dark,false
+            ));
+        }
+
+        layout.addView(space(15));
+
+        Button choose = button(
+            pkg.isEmpty() ? "SELECT EDITOR APP" : "CHANGE EDITOR APP"
+        );
         layout.addView(choose);
-
         choose.setOnClickListener(v -> selectEditor());
+
+        Button open = button("OPEN SELECTED EDITOR");
+        layout.addView(open);
+        open.setEnabled(!pkg.isEmpty());
+        open.setOnClickListener(v -> openSelectedEditor());
 
         Button back = button("BACK TO HOME");
         layout.addView(back);
@@ -467,15 +515,81 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(Intent.ACTION_SEND);
             intent.setType("video/*");
 
-            Intent chooser = Intent.createChooser(
-                intent,
-                "Choose a compatible video editor"
-            );
+            java.util.List<android.content.pm.ResolveInfo> apps =
+                getPackageManager().queryIntentActivities(intent,0);
 
-            startActivity(chooser);
+            java.util.Map<String,android.content.pm.ResolveInfo> unique =
+                new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+            for(android.content.pm.ResolveInfo info : apps) {
+                String pkg = info.activityInfo.packageName;
+                if(!pkg.equals(getPackageName())) {
+                    unique.put(pkg,info);
+                }
+            }
+
+            java.util.ArrayList<android.content.pm.ResolveInfo> choices =
+                new java.util.ArrayList<>(unique.values());
+
+            if(choices.isEmpty()) {
+                toast("ভিডিও গ্রহণ করতে পারে এমন অ্যাপ পাওয়া যায়নি।");
+                return;
+            }
+
+            String[] names = new String[choices.size()];
+
+            for(int i=0;i<choices.size();i++) {
+                names[i] = choices.get(i).loadLabel(
+                    getPackageManager()
+                ).toString();
+            }
+
+            new AlertDialog.Builder(this)
+                .setTitle("SELECT YOUR EDITOR APP")
+                .setItems(names,(dialog,which) -> {
+                    android.content.pm.ResolveInfo selected =
+                        choices.get(which);
+
+                    String selectedPackage =
+                        selected.activityInfo.packageName;
+
+                    getSharedPreferences(
+                        "AkashAISettings",MODE_PRIVATE
+                    ).edit()
+                        .putString("editor_package",selectedPackage)
+                        .putString("editor_name",names[which])
+                        .apply();
+
+                    toast(names[which] + " selected!");
+                    editorScreen();
+                })
+                .setNegativeButton("CANCEL",null)
+                .show();
 
         } catch(Exception e) {
-            toast("Editor নির্বাচন করা যাচ্ছে না।");
+            toast("Editor App তালিকা খুলতে সমস্যা হয়েছে।");
+        }
+    }
+
+    void openSelectedEditor() {
+        String pkg = getSelectedEditor();
+
+        if(pkg.isEmpty()) {
+            selectEditor();
+            return;
+        }
+
+        try {
+            Intent launch =
+                getPackageManager().getLaunchIntentForPackage(pkg);
+
+            if(launch != null) {
+                startActivity(launch);
+            } else {
+                toast("নির্বাচিত অ্যাপটি সরাসরি খোলা যাচ্ছে না।");
+            }
+        } catch(Exception e) {
+            toast("Editor App খোলা যায়নি।");
         }
     }
 
