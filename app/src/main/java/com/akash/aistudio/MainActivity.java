@@ -288,7 +288,7 @@ public class MainActivity extends Activity {
         c.addView(space(10));
 
         Button send = button("SEND COMMAND");
-        send.setOnClickListener(v -> runCommand());
+        send.setOnClickListener(v -> runCommand(false));
         c.addView(send);
 
         Button voice = button("🎙  VOICE COMMAND");
@@ -363,58 +363,25 @@ public class MainActivity extends Activity {
 
     // ---------- COMMAND ROUTING ----------
 
-    void runCommand() {
+    void runCommand(boolean fromVoice) {
         if(commandInput == null) return;
 
         String command =
             commandInput.getText().toString().trim();
 
         if(command.isEmpty()) {
-            toast("আগে একটি কমান্ড লিখুন।");
+            toast("আগে একটি কমান্ড দিন।");
             return;
         }
 
-        String lower = command.toLowerCase(Locale.ROOT);
+        currentPrompt = command;
 
-        if(lower.contains("research")
-            || command.contains("রিসার্চ")
-            || command.contains("জনপ্রিয় ভিডিও")
-            || command.contains("ট্রেন্ডিং")) {
-
+        if(fromVoice) {
+            status.setText("● Voice command received");
             openAgent("RESEARCH");
-
-        } else if(lower.contains("flow")
-            || command.contains("ভিডিও তৈরি")
-            || command.contains("ভিডিও বানাও")) {
-
-            openAgent("FLOW");
-
-        } else if(lower.contains("editor")
-            || command.contains("এডিট")
-            || command.contains("গ্যালারি")) {
-
-            openAgent("EDITOR");
-
-        } else if(command.contains("আপলোড")
-            || lower.contains("publish")) {
-
-            openAgent("PUBLISH");
-
-        } else if(command.contains("স্টোরেজ")
-            || lower.contains("storage")) {
-
-            checkStorage();
-
         } else {
-            new AlertDialog.Builder(this)
-                .setTitle("Command Received")
-                .setMessage(
-                    "কমান্ড গ্রহণ করা হয়েছে। "
-                    + "এই কাজের AI Command Engine "
-                    + "সংযোগ এখনো সম্পূর্ণ হয়নি।"
-                )
-                .setPositiveButton("OK",null)
-                .show();
+            status.setText("● Text command received");
+            openAgent("FLOW");
         }
 
         hideKeyboard();
@@ -667,6 +634,7 @@ public class MainActivity extends Activity {
 
         EditText prompt = edit("তোমার ভিডিও Prompt এখানে লিখো");
         prompt.setMinLines(4);
+        prompt.setText(currentPrompt);
         layout.addView(prompt);
 
         Button create = button("SEND VIDEO REQUEST");
@@ -953,7 +921,7 @@ public class MainActivity extends Activity {
             if(results != null && !results.isEmpty()) {
                 showHome();
                 commandInput.setText(results.get(0));
-                runCommand();
+                runCommand(true);
             }
         }
     }
