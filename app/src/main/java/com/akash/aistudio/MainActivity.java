@@ -407,6 +407,7 @@ public class MainActivity extends Activity {
         ));
 
         EditText topic = edit("যেমন: Christian Story, Comedy, Football");
+        topic.setText(currentPrompt);
         layout.addView(topic);
 
         Button search = button("START RESEARCH");
