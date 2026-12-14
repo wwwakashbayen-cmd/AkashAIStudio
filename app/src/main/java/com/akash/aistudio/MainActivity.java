@@ -3,9 +3,11 @@ package com.akash.aistudio;
 import android.app.*;
 import android.os.*;
 import android.content.*;
+import android.content.pm.*;
 import android.speech.RecognizerIntent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
@@ -16,28 +18,118 @@ public class MainActivity extends Activity {
     LinearLayout root;
     EditText commandInput;
     TextView status;
+    Handler handler = new Handler();
+
     String currentPrompt = "";
     String selectedSize = "9:16 Portrait";
     String selectedDuration = "1 minute";
     String selectedAgent = "None";
 
     final int VOICE_REQUEST = 101;
-    int blue = Color.rgb(40,110,230);
-    int dark = Color.rgb(25,35,55);
+
+    int bg = Color.rgb(12,17,32);
+    int panel = Color.rgb(25,34,55);
+    int blue = Color.rgb(65,130,255);
+    int cyan = Color.rgb(45,205,220);
+    int white = Color.WHITE;
+    int muted = Color.rgb(170,185,210);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        showHome();
+        showSplash();
     }
+
+    // ---------- SPLASH / LOADING ----------
+
+    void showSplash() {
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(1);
+        screen.setGravity(Gravity.CENTER);
+        screen.setPadding(30,30,30,30);
+        screen.setBackgroundColor(bg);
+
+        TextView logo = text("AKASH",38,white,true);
+        logo.setGravity(Gravity.CENTER);
+        screen.addView(logo);
+
+        TextView sub = text("AI STUDIO",24,cyan,true);
+        sub.setGravity(Gravity.CENTER);
+        screen.addView(sub);
+
+        screen.addView(space(25));
+
+        TextView message = text(
+            "YOUR PERSONAL AI WORKSPACE",
+            12,muted,true
+        );
+        message.setGravity(Gravity.CENTER);
+        screen.addView(message);
+
+        screen.addView(space(35));
+
+        ProgressBar progress = new ProgressBar(
+            this,null,android.R.attr.progressBarStyleHorizontal
+        );
+        progress.setMax(100);
+        progress.setProgress(0);
+        progress.setProgressTintList(
+            android.content.res.ColorStateList.valueOf(cyan)
+        );
+        progress.setProgressBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(panel)
+        );
+
+        screen.addView(progress,
+            new LinearLayout.LayoutParams(-1,12));
+
+        screen.addView(space(12));
+
+        TextView percent = text("0%",18,white,true);
+        percent.setGravity(Gravity.CENTER);
+        screen.addView(percent);
+
+        TextView loading = text(
+            "Initializing AI Studio...",
+            13,muted,false
+        );
+        loading.setGravity(Gravity.CENTER);
+        screen.addView(loading);
+
+        setContentView(screen);
+
+        final int[] value = {0};
+
+        Runnable task = new Runnable() {
+            @Override
+            public void run() {
+                value[0] += 2;
+                if(value[0] > 100) value[0] = 100;
+
+                progress.setProgress(value[0]);
+                percent.setText(value[0] + "%");
+
+                if(value[0] < 100) {
+                    handler.postDelayed(this,25);
+                } else {
+                    loading.setText("Welcome to Akash AI Studio");
+                    handler.postDelayed(() -> showHome(),350);
+                }
+            }
+        };
+
+        handler.postDelayed(task,100);
+    }
+
+    // ---------- HOME DASHBOARD ----------
 
     void showHome() {
         ScrollView scroll = new ScrollView(this);
 
         root = new LinearLayout(this);
         root.setOrientation(1);
-        root.setPadding(20,25,20,30);
-        root.setBackgroundColor(Color.rgb(246,248,252));
+        root.setPadding(18,25,18,30);
+        root.setBackgroundColor(bg);
 
         scroll.addView(root);
         setContentView(scroll);
@@ -50,144 +142,202 @@ public class MainActivity extends Activity {
     }
 
     void header() {
-        root.addView(text(
-            "AKASH AI STUDIO",
-            28, blue, true
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(0);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(1);
+
+        brand.addView(text(
+            "AKASH AI STUDIO",25,white,true
         ));
 
-        root.addView(text(
-            "PERSONAL AI VIDEO AUTOMATION",
-            12, Color.GRAY, true
+        brand.addView(text(
+            "PERSONAL AI WORKSPACE",11,cyan,true
         ));
 
+        top.addView(brand,
+            new LinearLayout.LayoutParams(0,-2,1));
+
+        TextView version = text("V 2.0",11,cyan,true);
+        version.setPadding(12,8,12,8);
+        version.setBackground(round(cyan,25));
+        version.setTextColor(bg);
+        top.addView(version);
+
+        root.addView(top);
         root.addView(space(20));
 
         LinearLayout welcome = card();
 
         welcome.addView(text(
-            "Welcome, Boss!",
-            23, dark, true
+            "Welcome Back!",24,white,true
         ));
+
+        welcome.addView(space(5));
 
         welcome.addView(text(
-            "আপনার নির্দেশের অপেক্ষায় আছি।",
-            15, Color.DKGRAY, false
+            "তোমার AI Studio প্রস্তুত। কী কাজ করতে চাও?",
+            14,muted,false
         ));
 
+        welcome.addView(space(15));
+
+        rowText(welcome,"SYSTEM STATUS","● READY",cyan);
+
         root.addView(welcome);
-        root.addView(space(15));
+        root.addView(space(22));
     }
 
     void agents() {
-        root.addView(section("YOUR THREE AI AGENTS"));
+        root.addView(section("YOUR AI AGENTS"));
 
         agentCard(
-            "1. RESEARCH AI",
-            "YouTube ও Facebook-এর জনপ্রিয় ভিডিও গবেষণা, "
-            + "ভিডিও আইডিয়া এবং বিস্তারিত Prompt তৈরি।",
-            "RESEARCH"
+            "01  RESEARCH AI",
+            "Trending video research ও নতুন ভিডিও আইডিয়া।",
+            "RESEARCH","search",blue
         );
 
         agentCard(
-            "2. FLOW AI CREATOR",
-            "ভিডিওর সাইজ, দৈর্ঘ্য ও Character Consistency "
-            + "অনুযায়ী ভিডিও তৈরির Workflow।",
-            "FLOW"
+            "02  FLOW AI CREATOR",
+            "Video Generator নির্বাচন ও ভিডিও তৈরির Workflow।",
+            "FLOW","video",cyan
         );
 
         agentCard(
-            "3. EDITOR AI",
-            "ভিডিও এডিটর নির্বাচন, ভিডিও পাঠানো, "
-            + "এবং Gallery-তে সেভ করার ব্যবস্থা।",
-            "EDITOR"
+            "03  EDITOR AI",
+            "Editor App নির্বাচন ও ভিডিও পাঠানোর ব্যবস্থা।",
+            "EDITOR","edit",Color.rgb(170,125,255)
+        );
+
+        agentCard(
+            "04  AUTO PUBLISH",
+            "YouTube ও Facebook প্রকাশনার সেটিংস।",
+            "PUBLISH","upload",Color.rgb(255,170,80)
         );
     }
 
     void agentCard(
-        String name,
-        String description,
-        String agent
+        String name,String description,
+        String agent,String icon,int color
     ) {
         LinearLayout c = card();
 
-        c.addView(text(name,18,blue,true));
-        c.addView(space(7));
-        c.addView(text(description,14,dark,false));
-        c.addView(space(8));
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(0);
+        top.setGravity(Gravity.CENTER_VERTICAL);
 
-        Button b = button(agent + " OPEN");
+        TextView symbol = text(
+            icon.equals("search") ? "⌕" :
+            icon.equals("video") ? "▶" :
+            icon.equals("edit") ? "✎" : "↑",
+            28,color,true
+        );
 
-        b.setOnClickListener(v -> openAgent(agent));
+        symbol.setGravity(Gravity.CENTER);
+        symbol.setBackground(round(panel,16));
+        symbol.setPadding(13,7,13,7);
 
-        c.addView(b);
+        top.addView(symbol);
+        top.addView(space(12));
+
+        TextView title = text(name,17,white,true);
+        top.addView(title);
+
+        c.addView(top);
+        c.addView(space(10));
+        c.addView(text(description,13,muted,false));
+        c.addView(space(12));
+
+        Button open = button("OPEN " + agent);
+        open.setOnClickListener(v -> openAgent(agent));
+        c.addView(open);
+
         root.addView(c);
-        root.addView(space(10));
+        root.addView(space(11));
     }
 
+    // ---------- COMMAND CENTER ----------
+
     void commandPanel() {
-        root.addView(section("GIVE YOUR COMMAND"));
+        root.addView(space(10));
+        root.addView(section("AI COMMAND CENTER"));
+
+        LinearLayout c = card();
+
+        c.addView(text(
+            "Give Your Command",
+            19,white,true
+        ));
 
         commandInput = new EditText(this);
         commandInput.setHint(
             "বাংলায় যেকোনো কমান্ড লিখুন..."
         );
+        commandInput.setHintTextColor(muted);
+        commandInput.setTextColor(white);
         commandInput.setTextSize(15);
         commandInput.setMinLines(3);
         commandInput.setGravity(Gravity.TOP);
-        commandInput.setPadding(15,15,15,15);
-        commandInput.setBackgroundColor(Color.WHITE);
+        commandInput.setPadding(14,14,14,14);
+        commandInput.setBackground(round(bg,14));
 
-        root.addView(commandInput);
-        root.addView(space(8));
+        c.addView(space(10));
+        c.addView(commandInput);
+        c.addView(space(10));
 
         Button send = button("SEND COMMAND");
         send.setOnClickListener(v -> runCommand());
-        root.addView(send);
+        c.addView(send);
 
-        Button voice = button("🎙 VOICE COMMAND");
+        Button voice = button("🎙  VOICE COMMAND");
         voice.setOnClickListener(v -> startVoice());
-        root.addView(voice);
-
-        root.addView(space(10));
+        c.addView(voice);
 
         status = text(
             "● System Ready",
-            14,
-            Color.rgb(20,140,70),
-            true
+            13,cyan,true
         );
 
-        root.addView(status);
+        c.addView(space(10));
+        c.addView(status);
+
+        root.addView(c);
     }
 
     void workflow() {
-        root.addView(space(15));
+        root.addView(space(20));
         root.addView(section("VIDEO WORKFLOW"));
 
         LinearLayout c = card();
 
         c.addView(text(
-            "RESEARCH → FLOW → EDITOR",
-            16, blue, true
+            "RESEARCH  →  FLOW  →  EDITOR",
+            16,cyan,true
         ));
 
-        c.addView(space(8));
+        c.addView(space(10));
 
         c.addView(text(
-            "১. Research AI ভিডিও খুঁজবে।\n"
-            + "২. তোমার পছন্দ অনুযায়ী Prompt লিখবে।\n"
-            + "৩. তোমার অনুমতিতে Flow-তে পাঠাবে।\n"
-            + "৪. Flow ভিডিওর সাইজ ও সময় জানতে চাইবে।\n"
-            + "৫. ভিডিও তৈরি হলে Editor-এ পাঠানোর ব্যবস্থা হবে।",
-            14,dark,false
+            "1. Research AI ভিডিওর বিষয় খুঁজবে।\n\n"
+            + "2. তোমার পছন্দ অনুযায়ী Prompt তৈরি হবে।\n\n"
+            + "3. তোমার অনুমতিতে Video Generator-এ যাবে।\n\n"
+            + "4. ভিডিও তৈরি হলে Editor-এ পাঠানো হবে।\n\n"
+            + "5. অনুমোদনের পর প্রকাশনার ব্যবস্থা হবে।",
+            14,muted,false
         ));
 
         root.addView(c);
     }
 
     void settings() {
-        root.addView(space(15));
-        root.addView(section("APP SETTINGS"));
+        root.addView(space(20));
+        root.addView(section("STUDIO SETTINGS"));
+
+        Button generator = button("SELECT VIDEO GENERATOR");
+        generator.setOnClickListener(v -> generatorScreen());
+        root.addView(generator);
 
         Button editor = button("SELECT VIDEO EDITOR");
         editor.setOnClickListener(v -> selectEditor());
@@ -201,15 +351,21 @@ public class MainActivity extends Activity {
         storage.setOnClickListener(v -> checkStorage());
         root.addView(storage);
 
-        root.addView(space(20));
+        root.addView(space(18));
 
-        root.addView(text(
-            "AKASH AI STUDIO • VERSION 1.0",
-            12,Color.GRAY,true
-        ));
+        TextView footer = text(
+            "AKASH AI STUDIO • VERSION 2.0",
+            11,muted,true
+        );
+        footer.setGravity(Gravity.CENTER);
+        root.addView(footer);
     }
 
+    // ---------- COMMAND ROUTING ----------
+
     void runCommand() {
+        if(commandInput == null) return;
+
         String command =
             commandInput.getText().toString().trim();
 
@@ -239,6 +395,11 @@ public class MainActivity extends Activity {
 
             openAgent("EDITOR");
 
+        } else if(command.contains("আপলোড")
+            || lower.contains("publish")) {
+
+            openAgent("PUBLISH");
+
         } else if(command.contains("স্টোরেজ")
             || lower.contains("storage")) {
 
@@ -246,12 +407,11 @@ public class MainActivity extends Activity {
 
         } else {
             new AlertDialog.Builder(this)
-                .setTitle("Command received")
+                .setTitle("Command Received")
                 .setMessage(
-                    "আপনার কমান্ড গ্রহণ করেছি।\n\n"
-                    + "এই কমান্ডের জন্য উপযুক্ত কাজ "
-                    + "পরবর্তী AI Command Engine-এ "
-                    + "যুক্ত করা হবে।"
+                    "কমান্ড গ্রহণ করা হয়েছে। "
+                    + "এই কাজের AI Command Engine "
+                    + "সংযোগ এখনো সম্পূর্ণ হয়নি।"
                 )
                 .setPositiveButton("OK",null)
                 .show();
@@ -263,47 +423,27 @@ public class MainActivity extends Activity {
     void openAgent(String agent) {
         selectedAgent = agent;
 
-        if(agent.equals("RESEARCH")) {
-            researchScreen();
-        } else if(agent.equals("FLOW")) {
-            flowScreen();
-        } else if(agent.equals("EDITOR")) {
-            editorScreen();
-        }
+        if(agent.equals("RESEARCH")) researchScreen();
+        else if(agent.equals("FLOW")) flowScreen();
+        else if(agent.equals("EDITOR")) editorScreen();
+        else if(agent.equals("PUBLISH")) publishScreen();
     }
 
+    // ---------- RESEARCH ----------
+
     void researchScreen() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(1);
-        layout.setPadding(22,25,22,25);
-        layout.setBackgroundColor(Color.WHITE);
-
-        TextView title = text(
-            "RESEARCH AI",
-            25,blue,true
-        );
-        layout.addView(title);
-
-        layout.addView(space(12));
+        LinearLayout layout = page("RESEARCH AI");
 
         layout.addView(text(
-            "বস, আপনি কোন ধরনের জনপ্রিয় ভিডিও খুঁজতে চান?",
-            16,dark,true
+            "কোন ধরনের জনপ্রিয় ভিডিও খুঁজতে চাও?",
+            15,white,true
         ));
 
-        EditText topic = new EditText(this);
-        topic.setHint(
-            "যেমন: Christian Story, Comedy, Football..."
-        );
+        EditText topic = edit("যেমন: Christian Story, Comedy, Football");
         layout.addView(topic);
 
         Button search = button("START RESEARCH");
         layout.addView(search);
-
-        Button back = button("BACK TO HOME");
-        layout.addView(back);
-
-        setContentView(layout);
 
         search.setOnClickListener(v -> {
             String value = topic.getText().toString().trim();
@@ -316,37 +456,177 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(this)
                 .setTitle("Research Request")
                 .setMessage(
-                    "বস, আপনার গবেষণার বিষয়: "
-                    + value
+                    "বিষয়: " + value
                     + "\n\nলাইভ YouTube ও Facebook "
-                    + "Research API এখনো সংযুক্ত হয়নি। "
-                    + "API যুক্ত হলে এখানে প্রকৃত "
-                    + "জনপ্রিয় ভিডিওর ফলাফল আসবে।"
+                    + "Research API এখনো যুক্ত হয়নি।"
                 )
                 .setPositiveButton("OK",null)
                 .show();
         });
 
-        back.setOnClickListener(v -> showHome());
+        backButton(layout);
     }
 
+    // ---------- VIDEO GENERATOR ----------
+
+    String getSelectedGenerator() {
+        return getSharedPreferences(
+            "AkashAISettings",MODE_PRIVATE
+        ).getString("generator_package","");
+    }
+
+    String getSelectedGeneratorName() {
+        return getSharedPreferences(
+            "AkashAISettings",MODE_PRIVATE
+        ).getString("generator_name","No Generator Selected");
+    }
+
+    void generatorScreen() {
+        LinearLayout layout = page("MY VIDEO GENERATOR");
+
+        String pkg = getSelectedGenerator();
+
+        if(!pkg.isEmpty()) {
+            try {
+                ImageView icon = new ImageView(this);
+                icon.setImageDrawable(
+                    getPackageManager().getApplicationIcon(pkg)
+                );
+
+                LinearLayout.LayoutParams ip =
+                    new LinearLayout.LayoutParams(100,100);
+                ip.gravity = Gravity.CENTER;
+                layout.addView(icon,ip);
+
+            } catch(Exception ignored) {}
+        }
+
+        TextView name = text(
+            getSelectedGeneratorName(),20,white,true
+        );
+        name.setGravity(Gravity.CENTER);
+        layout.addView(name);
+        layout.addView(space(10));
+
+        layout.addView(text(
+            "তোমার ফোনে থাকা ভিডিও জেনারেটর অ্যাপ নির্বাচন করো।",
+            14,muted,false
+        ));
+
+        Button choose = button(
+            pkg.isEmpty() ? "SELECT GENERATOR APP" : "CHANGE GENERATOR APP"
+        );
+        layout.addView(choose);
+        choose.setOnClickListener(v -> selectGenerator());
+
+        Button open = button("OPEN SELECTED GENERATOR");
+        open.setEnabled(!pkg.isEmpty());
+        layout.addView(open);
+        open.setOnClickListener(v -> openSelectedGenerator());
+
+        layout.addView(space(10));
+
+        layout.addView(text(
+            "নোট: এখানে অ্যাপ নির্বাচন ও খোলা যাবে। "
+            + "সরাসরি AI ভিডিও তৈরি করতে সংশ্লিষ্ট "
+            + "সার্ভিসের API বা অনুমোদিত Integration লাগবে।",
+            13,muted,false
+        ));
+
+        backButton(layout);
+    }
+
+    void selectGenerator() {
+        try {
+            Intent intent = new Intent(
+                Intent.ACTION_MAIN,null
+            );
+            intent.addCategory(Intent.CATEGORY_LAUNCHER);
+
+            List<ResolveInfo> apps =
+                getPackageManager().queryIntentActivities(intent,0);
+
+            Map<String,ResolveInfo> unique =
+                new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+            for(ResolveInfo info : apps) {
+                String pkg = info.activityInfo.packageName;
+
+                if(!pkg.equals(getPackageName())) {
+                    unique.put(pkg,info);
+                }
+            }
+
+            ArrayList<ResolveInfo> choices =
+                new ArrayList<>(unique.values());
+
+            if(choices.isEmpty()) {
+                toast("কোনো Generator App পাওয়া যায়নি।");
+                return;
+            }
+
+            String[] names = new String[choices.size()];
+
+            for(int i=0;i<choices.size();i++) {
+                names[i] = choices.get(i)
+                    .loadLabel(getPackageManager()).toString();
+            }
+
+            new AlertDialog.Builder(this)
+                .setTitle("SELECT VIDEO GENERATOR")
+                .setItems(names,(dialog,which) -> {
+                    ResolveInfo selected = choices.get(which);
+                    String packageName =
+                        selected.activityInfo.packageName;
+
+                    getSharedPreferences(
+                        "AkashAISettings",MODE_PRIVATE
+                    ).edit()
+                        .putString("generator_package",packageName)
+                        .putString("generator_name",names[which])
+                        .apply();
+
+                    toast(names[which] + " selected!");
+                    generatorScreen();
+                })
+                .setNegativeButton("CANCEL",null)
+                .show();
+
+        } catch(Exception e) {
+            toast("Generator তালিকা খুলতে সমস্যা হয়েছে।");
+        }
+    }
+
+    void openSelectedGenerator() {
+        String pkg = getSelectedGenerator();
+
+        if(pkg.isEmpty()) {
+            selectGenerator();
+            return;
+        }
+
+        try {
+            Intent launch =
+                getPackageManager().getLaunchIntentForPackage(pkg);
+
+            if(launch != null) startActivity(launch);
+            else toast("Generator App খোলা যাচ্ছে না।");
+
+        } catch(Exception e) {
+            toast("Generator App খোলা যায়নি।");
+        }
+    }
+
+    // ---------- FLOW CREATOR ----------
+
     void flowScreen() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(1);
-        layout.setPadding(22,25,22,25);
-        layout.setBackgroundColor(Color.WHITE);
+        LinearLayout layout = page("FLOW AI CREATOR");
 
-        layout.addView(text(
-            "FLOW AI CREATOR",
-            24,blue,true
-        ));
-
-        layout.addView(space(12));
-
-        layout.addView(text(
-            "বস, আপনার ভিডিওর সেটিংস নির্বাচন করুন।",
-            15,dark,true
-        ));
+        Button generator = button(
+            "VIDEO GENERATOR: " + getSelectedGeneratorName()
+        );
+        layout.addView(generator);
+        generator.setOnClickListener(v -> generatorScreen());
 
         Button size = button("VIDEO SIZE: " + selectedSize);
         layout.addView(size);
@@ -363,39 +643,29 @@ public class MainActivity extends Activity {
                 .setItems(sizes,(d,n) -> {
                     selectedSize = sizes[n];
                     size.setText("VIDEO SIZE: " + selectedSize);
-                })
-                .show();
+                }).show();
         });
 
         Button duration = button(
             "DURATION: " + selectedDuration
         );
-
         layout.addView(duration);
 
         duration.setOnClickListener(v -> {
             String[] times = {
-                "10 seconds",
-                "30 seconds",
-                "1 minute",
-                "3 minutes",
-                "5 minutes",
-                "10 minutes"
+                "10 seconds","30 seconds","1 minute",
+                "3 minutes","5 minutes","10 minutes"
             };
 
             new AlertDialog.Builder(this)
                 .setTitle("Select Duration")
                 .setItems(times,(d,n) -> {
                     selectedDuration = times[n];
-                    duration.setText(
-                        "DURATION: " + selectedDuration
-                    );
-                })
-                .show();
+                    duration.setText("DURATION: " + selectedDuration);
+                }).show();
         });
 
-        EditText prompt = new EditText(this);
-        prompt.setHint("আপনার ভিডিও Prompt এখানে দিন");
+        EditText prompt = edit("তোমার ভিডিও Prompt এখানে লিখো");
         prompt.setMinLines(4);
         layout.addView(prompt);
 
@@ -403,55 +673,55 @@ public class MainActivity extends Activity {
         layout.addView(create);
 
         create.setOnClickListener(v -> {
-            currentPrompt =
-                prompt.getText().toString().trim();
+            currentPrompt = prompt.getText().toString().trim();
 
             if(currentPrompt.isEmpty()) {
                 toast("আগে Prompt দিন।");
                 return;
             }
 
+            String pkg = getSelectedGenerator();
+
+            if(pkg.isEmpty()) {
+                toast("আগে Video Generator নির্বাচন করুন।");
+                generatorScreen();
+                return;
+            }
+
             new AlertDialog.Builder(this)
-                .setTitle("Flow AI")
+                .setTitle("Video Request")
                 .setMessage(
-                    "বস, আপনার Prompt গ্রহণ করা হয়েছে।\n\n"
-                    + "Size: " + selectedSize
+                    "Generator: " + getSelectedGeneratorName()
+                    + "\nSize: " + selectedSize
                     + "\nDuration: " + selectedDuration
-                    + "\n\nFlow ভিডিও তৈরির সংযোগ "
-                    + "এখনো যুক্ত করা হয়নি।"
+                    + "\n\nPrompt গ্রহণ করা হয়েছে। "
+                    + "সরাসরি ভিডিও তৈরির API এখনো যুক্ত হয়নি।"
                 )
-                .setPositiveButton("OK",null)
+                .setPositiveButton("OPEN GENERATOR",(d,w) ->
+                    openSelectedGenerator())
+                .setNegativeButton("CANCEL",null)
                 .show();
         });
 
-        Button back = button("BACK TO HOME");
-        layout.addView(back);
-        back.setOnClickListener(v -> showHome());
-
-        setContentView(layout);
+        backButton(layout);
     }
 
+    // ---------- EDITOR ----------
 
     String getSelectedEditor() {
         return getSharedPreferences(
-            "AkashAISettings", MODE_PRIVATE
-        ).getString("editor_package", "");
+            "AkashAISettings",MODE_PRIVATE
+        ).getString("editor_package","");
     }
 
     String getSelectedEditorName() {
         return getSharedPreferences(
-            "AkashAISettings", MODE_PRIVATE
-        ).getString("editor_name", "No Editor Selected");
+            "AkashAISettings",MODE_PRIVATE
+        ).getString("editor_name","No Editor Selected");
     }
 
     void editorScreen() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(1);
-        layout.setPadding(22,25,22,25);
-        layout.setBackgroundColor(Color.WHITE);
-
-        layout.addView(text("MY SELECTED EDITOR",24,blue,true));
-        layout.addView(space(15));
+        LinearLayout layout = page("MY SELECTED EDITOR");
 
         String pkg = getSelectedEditor();
 
@@ -462,35 +732,18 @@ public class MainActivity extends Activity {
                     getPackageManager().getApplicationIcon(pkg)
                 );
 
-                LinearLayout.LayoutParams params =
-                    new LinearLayout.LayoutParams(110,110);
-                params.gravity = Gravity.CENTER;
-                layout.addView(icon,params);
-
-                TextView name = text(
-                    getSelectedEditorName(),20,dark,true
-                );
-                name.setGravity(Gravity.CENTER);
-                layout.addView(name);
-
-                TextView status = text(
-                    "✓ SELECTED EDITOR",
-                    13,Color.rgb(20,140,70),true
-                );
-                status.setGravity(Gravity.CENTER);
-                layout.addView(status);
-
-            } catch(Exception e) {
-                layout.addView(text(getSelectedEditorName(),18,dark,true));
-            }
-        } else {
-            layout.addView(text(
-                "এখনো কোনো Editor App নির্বাচন করা হয়নি।",
-                15,dark,false
-            ));
+                LinearLayout.LayoutParams ip =
+                    new LinearLayout.LayoutParams(100,100);
+                ip.gravity = Gravity.CENTER;
+                layout.addView(icon,ip);
+            } catch(Exception ignored) {}
         }
 
-        layout.addView(space(15));
+        TextView name = text(
+            getSelectedEditorName(),20,white,true
+        );
+        name.setGravity(Gravity.CENTER);
+        layout.addView(name);
 
         Button choose = button(
             pkg.isEmpty() ? "SELECT EDITOR APP" : "CHANGE EDITOR APP"
@@ -499,15 +752,11 @@ public class MainActivity extends Activity {
         choose.setOnClickListener(v -> selectEditor());
 
         Button open = button("OPEN SELECTED EDITOR");
-        layout.addView(open);
         open.setEnabled(!pkg.isEmpty());
+        layout.addView(open);
         open.setOnClickListener(v -> openSelectedEditor());
 
-        Button back = button("BACK TO HOME");
-        layout.addView(back);
-        back.setOnClickListener(v -> showHome());
-
-        setContentView(layout);
+        backButton(layout);
     }
 
     void selectEditor() {
@@ -515,21 +764,19 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(Intent.ACTION_SEND);
             intent.setType("video/*");
 
-            java.util.List<android.content.pm.ResolveInfo> apps =
+            List<ResolveInfo> apps =
                 getPackageManager().queryIntentActivities(intent,0);
 
-            java.util.Map<String,android.content.pm.ResolveInfo> unique =
-                new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+            Map<String,ResolveInfo> unique =
+                new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
-            for(android.content.pm.ResolveInfo info : apps) {
+            for(ResolveInfo info : apps) {
                 String pkg = info.activityInfo.packageName;
-                if(!pkg.equals(getPackageName())) {
-                    unique.put(pkg,info);
-                }
+                if(!pkg.equals(getPackageName())) unique.put(pkg,info);
             }
 
-            java.util.ArrayList<android.content.pm.ResolveInfo> choices =
-                new java.util.ArrayList<>(unique.values());
+            ArrayList<ResolveInfo> choices =
+                new ArrayList<>(unique.values());
 
             if(choices.isEmpty()) {
                 toast("ভিডিও গ্রহণ করতে পারে এমন অ্যাপ পাওয়া যায়নি।");
@@ -539,24 +786,20 @@ public class MainActivity extends Activity {
             String[] names = new String[choices.size()];
 
             for(int i=0;i<choices.size();i++) {
-                names[i] = choices.get(i).loadLabel(
-                    getPackageManager()
-                ).toString();
+                names[i] = choices.get(i)
+                    .loadLabel(getPackageManager()).toString();
             }
 
             new AlertDialog.Builder(this)
-                .setTitle("SELECT YOUR EDITOR APP")
+                .setTitle("SELECT YOUR EDITOR")
                 .setItems(names,(dialog,which) -> {
-                    android.content.pm.ResolveInfo selected =
-                        choices.get(which);
-
-                    String selectedPackage =
-                        selected.activityInfo.packageName;
+                    String pkg =
+                        choices.get(which).activityInfo.packageName;
 
                     getSharedPreferences(
                         "AkashAISettings",MODE_PRIVATE
                     ).edit()
-                        .putString("editor_package",selectedPackage)
+                        .putString("editor_package",pkg)
                         .putString("editor_name",names[which])
                         .apply();
 
@@ -583,34 +826,66 @@ public class MainActivity extends Activity {
             Intent launch =
                 getPackageManager().getLaunchIntentForPackage(pkg);
 
-            if(launch != null) {
-                startActivity(launch);
-            } else {
-                toast("নির্বাচিত অ্যাপটি সরাসরি খোলা যাচ্ছে না।");
-            }
+            if(launch != null) startActivity(launch);
+            else toast("Editor App খোলা যাচ্ছে না।");
+
         } catch(Exception e) {
             toast("Editor App খোলা যায়নি।");
         }
     }
 
+    // ---------- PUBLISH ----------
+
+    void publishScreen() {
+        LinearLayout layout = page("AUTO PUBLISH");
+
+        layout.addView(text(
+            "AI Title, Description ও Hashtag তৈরি "
+            + "এবং YouTube ও Facebook-এ প্রকাশনার "
+            + "ব্যবস্থা এখানে যুক্ত হবে।",
+            15,muted,false
+        ));
+
+        layout.addView(space(12));
+
+        layout.addView(text(
+            "প্রয়োজনীয় সংযোগ:\n"
+            + "• AI API\n"
+            + "• YouTube Data API + OAuth\n"
+            + "• Meta Graph API + Page Permission",
+            14,white,false
+        ));
+
+        layout.addView(space(10));
+
+        layout.addView(text(
+            "এই সংস্করণে স্বয়ংক্রিয় আপলোড চালু নয়। "
+            + "API ও অ্যাকাউন্ট অনুমতি যুক্ত হওয়ার "
+            + "পর আপলোড ব্যবস্থা তৈরি করা যাবে।",
+            13,muted,false
+        ));
+
+        backButton(layout);
+    }
+
+    // ---------- CHARACTER / STORAGE ----------
+
     void characterSettings() {
-        EditText rules = new EditText(this);
-        rules.setMinLines(5);
-        rules.setText(
-            "Keep the same face, clothes, hairstyle, "
-            + "age and character identity in every scene."
+        EditText rules = edit(
+            "Keep the same face, clothes, hairstyle, age and identity in every scene."
         );
+        rules.setMinLines(5);
 
         new AlertDialog.Builder(this)
-            .setTitle("Character Consistency Rules")
-            .setMessage(
-                "প্রতিটি দৃশ্যে চরিত্রের চেহারা ও পোশাক "
-                + "একই রাখার নির্দেশনা।"
-            )
+            .setTitle("Character Consistency")
             .setView(rules)
-            .setPositiveButton("SAVE",(d,w) -> {
-                toast("Character rules saved for this session.");
-            })
+            .setPositiveButton("SAVE",(d,w) ->
+                getSharedPreferences(
+                    "AkashAISettings",MODE_PRIVATE
+                ).edit()
+                    .putString("character_rules",
+                        rules.getText().toString())
+                    .apply())
             .setNegativeButton("CANCEL",null)
             .show();
     }
@@ -620,27 +895,18 @@ public class MainActivity extends Activity {
             android.os.Environment.getDataDirectory().getPath()
         );
 
-        long free = fs.getAvailableBytes()
-            / (1024 * 1024);
-
-        String message;
-
-        if(free < 500) {
-            message =
-                "বস, আপনার Storage প্রায় পূর্ণ। "
-                + "ভিডিও সেভ করতে সমস্যা হতে পারে।";
-        } else {
-            message =
-                "বস, আপনার ডিভাইসে "
-                + free + " MB জায়গা খালি আছে।";
-        }
+        long free = fs.getAvailableBytes() / (1024*1024);
 
         new AlertDialog.Builder(this)
             .setTitle("Storage Monitor")
-            .setMessage(message)
+            .setMessage(
+                "Available device storage: " + free + " MB"
+            )
             .setPositiveButton("OK",null)
             .show();
     }
+
+    // ---------- VOICE ----------
 
     void startVoice() {
         try {
@@ -654,8 +920,7 @@ public class MainActivity extends Activity {
             );
 
             intent.putExtra(
-                RecognizerIntent.EXTRA_LANGUAGE,
-                "bn-BD"
+                RecognizerIntent.EXTRA_LANGUAGE,"bn-BD"
             );
 
             intent.putExtra(
@@ -672,13 +937,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(
-        int requestCode,
-        int resultCode,
-        Intent data
+        int requestCode,int resultCode,Intent data
     ) {
-        super.onActivityResult(
-            requestCode,resultCode,data
-        );
+        super.onActivityResult(requestCode,resultCode,data);
 
         if(requestCode == VOICE_REQUEST
             && resultCode == RESULT_OK
@@ -690,51 +951,95 @@ public class MainActivity extends Activity {
                 );
 
             if(results != null && !results.isEmpty()) {
+                showHome();
                 commandInput.setText(results.get(0));
                 runCommand();
             }
         }
     }
 
+    // ---------- UI HELPERS ----------
+
+    LinearLayout page(String title) {
+        ScrollView scroll = new ScrollView(this);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(1);
+        layout.setPadding(20,25,20,30);
+        layout.setBackgroundColor(bg);
+
+        scroll.addView(layout);
+        setContentView(scroll);
+
+        layout.addView(text(title,25,cyan,true));
+        layout.addView(space(20));
+
+        return layout;
+    }
+
+    void backButton(LinearLayout layout) {
+        Button back = button("← BACK TO HOME");
+        layout.addView(space(20));
+        layout.addView(back);
+        back.setOnClickListener(v -> showHome());
+    }
+
     LinearLayout card() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(1);
         c.setPadding(17,17,17,17);
-        c.setBackgroundColor(Color.WHITE);
-        c.setElevation(3);
+        c.setBackground(round(panel,18));
+        c.setElevation(4);
         return c;
     }
 
     TextView section(String value) {
-        return text(value,17,dark,true);
+        TextView t = text(value,16,cyan,true);
+        t.setPadding(0,0,0,12);
+        return t;
     }
 
     TextView text(
-        String value,
-        int size,
-        int color,
-        boolean bold
+        String value,int size,int color,boolean bold
     ) {
         TextView t = new TextView(this);
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
 
-        if(bold) {
-            t.setTypeface(null,Typeface.BOLD);
-        }
+        if(bold) t.setTypeface(null,Typeface.BOLD);
 
         return t;
+    }
+
+    EditText edit(String hint) {
+        EditText e = new EditText(this);
+        e.setHint(hint);
+        e.setHintTextColor(muted);
+        e.setTextColor(white);
+        e.setTextSize(14);
+        e.setPadding(14,12,14,12);
+        e.setBackground(round(bg,12));
+        return e;
     }
 
     Button button(String value) {
         Button b = new Button(this);
         b.setText(value);
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(white);
+        b.setTextSize(13);
+        b.setAllCaps(false);
         b.setBackgroundTintList(
             android.content.res.ColorStateList.valueOf(blue)
         );
         return b;
+    }
+
+    GradientDrawable round(int color,int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radius);
+        return d;
     }
 
     View space(int height) {
@@ -743,6 +1048,21 @@ public class MainActivity extends Activity {
             new LinearLayout.LayoutParams(1,height)
         );
         return v;
+    }
+
+    void rowText(
+        LinearLayout parent,String left,String right,int color
+    ) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(0);
+
+        TextView a = text(left,12,muted,true);
+        TextView b = text(right,12,color,true);
+
+        row.addView(a,new LinearLayout.LayoutParams(0,-2,1));
+        row.addView(b);
+
+        parent.addView(row);
     }
 
     void hideKeyboard() {
@@ -759,5 +1079,11 @@ public class MainActivity extends Activity {
         Toast.makeText(
             this,message,Toast.LENGTH_SHORT
         ).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 }
