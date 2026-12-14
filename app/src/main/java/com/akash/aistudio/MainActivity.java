@@ -42,34 +42,71 @@ public class MainActivity extends Activity {
 
     // ---------- SPLASH / LOADING ----------
 
+
     void showSplash() {
         LinearLayout screen = new LinearLayout(this);
         screen.setOrientation(1);
         screen.setGravity(Gravity.CENTER);
-        screen.setPadding(30,30,30,30);
-        screen.setBackgroundColor(bg);
+        screen.setPadding(28,35,28,35);
 
-        TextView logo = text("AKASH",38,white,true);
-        logo.setGravity(Gravity.CENTER);
-        screen.addView(logo);
+        GradientDrawable background = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[] {
+                Color.rgb(5,12,28),
+                Color.rgb(12,25,48),
+                Color.rgb(5,12,28)
+            }
+        );
+        screen.setBackground(background);
 
-        TextView sub = text("AI STUDIO",24,cyan,true);
-        sub.setGravity(Gravity.CENTER);
-        screen.addView(sub);
+        TextView crown = text("♛",64,cyan,true);
+        crown.setGravity(Gravity.CENTER);
+        crown.setBackground(neonBackground(
+            Color.rgb(13,30,55),blue,35
+        ));
 
-        screen.addView(space(25));
+        LinearLayout.LayoutParams logoParams =
+            new LinearLayout.LayoutParams(125,125);
+        logoParams.gravity = Gravity.CENTER;
+        screen.addView(crown,logoParams);
 
-        TextView message = text(
-            "YOUR PERSONAL AI WORKSPACE",
+        screen.addView(space(20));
+
+        TextView title = text(
+            "AKASH",36,white,true
+        );
+        title.setGravity(Gravity.CENTER);
+        screen.addView(title);
+
+        TextView studio = text(
+            "AI STUDIO",25,cyan,true
+        );
+        studio.setGravity(Gravity.CENTER);
+        screen.addView(studio);
+
+        screen.addView(space(12));
+
+        TextView tagline = text(
+            "CREATE  •  EDIT  •  SHARE",
             12,muted,true
         );
-        message.setGravity(Gravity.CENTER);
-        screen.addView(message);
+        tagline.setGravity(Gravity.CENTER);
+        screen.addView(tagline);
 
-        screen.addView(space(35));
+        screen.addView(space(42));
+
+        TextView loading = text(
+            "INITIALIZING YOUR AI WORKSPACE",
+            12,white,true
+        );
+        loading.setGravity(Gravity.CENTER);
+        screen.addView(loading);
+
+        screen.addView(space(14));
 
         ProgressBar progress = new ProgressBar(
-            this,null,android.R.attr.progressBarStyleHorizontal
+            this,null,
+            android.R.attr.progressBarStyleHorizontal
         );
         progress.setMax(100);
         progress.setProgress(0);
@@ -81,20 +118,22 @@ public class MainActivity extends Activity {
         );
 
         screen.addView(progress,
-            new LinearLayout.LayoutParams(-1,12));
+            new LinearLayout.LayoutParams(-1,10));
 
         screen.addView(space(12));
 
-        TextView percent = text("0%",18,white,true);
+        TextView percent = text("0%",16,cyan,true);
         percent.setGravity(Gravity.CENTER);
         screen.addView(percent);
 
-        TextView loading = text(
-            "Initializing AI Studio...",
-            13,muted,false
+        screen.addView(space(35));
+
+        TextView footer = text(
+            "POWERING YOUR CREATIVITY",
+            10,muted,true
         );
-        loading.setGravity(Gravity.CENTER);
-        screen.addView(loading);
+        footer.setGravity(Gravity.CENTER);
+        screen.addView(footer);
 
         setContentView(screen);
 
@@ -110,10 +149,12 @@ public class MainActivity extends Activity {
                 percent.setText(value[0] + "%");
 
                 if(value[0] < 100) {
-                    handler.postDelayed(this,25);
+                    handler.postDelayed(this,35);
                 } else {
-                    loading.setText("Welcome to Akash AI Studio");
-                    handler.postDelayed(() -> showHome(),350);
+                    loading.setText("WELCOME TO AKASH AI STUDIO");
+                    handler.postDelayed(
+                        () -> showHome(),500
+                    );
                 }
             }
         };
@@ -121,14 +162,18 @@ public class MainActivity extends Activity {
         handler.postDelayed(task,100);
     }
 
+
     // ---------- HOME DASHBOARD ----------
+
 
     void showHome() {
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(bg);
 
         root = new LinearLayout(this);
         root.setOrientation(1);
-        root.setPadding(18,25,18,30);
+        root.setPadding(16,18,16,25);
         root.setBackgroundColor(bg);
 
         scroll.addView(root);
@@ -136,87 +181,377 @@ public class MainActivity extends Activity {
 
         header();
         agents();
+
+        root.addView(space(12));
+        root.addView(section("AI COMMAND CENTER"));
         commandPanel();
+
         workflow();
         settings();
+        dashboardNavigation();
     }
+
+
 
     void header() {
         LinearLayout top = new LinearLayout(this);
-        top.setOrientation(0);
         top.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView logo = text("♛",34,cyan,true);
+        logo.setGravity(Gravity.CENTER);
+        logo.setBackground(neonBackground(
+            Color.rgb(18,38,65),cyan,18
+        ));
+        top.addView(logo,new LinearLayout.LayoutParams(55,55));
+
+        top.addView(space(10));
 
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(1);
 
         brand.addView(text(
-            "AKASH AI STUDIO",25,white,true
+            "AKASH AI STUDIO",21,white,true
         ));
-
         brand.addView(text(
-            "PERSONAL AI WORKSPACE",11,cyan,true
+            "Create • Edit • Share",12,cyan,true
         ));
 
         top.addView(brand,
             new LinearLayout.LayoutParams(0,-2,1));
 
-        TextView version = text("V 2.0",11,cyan,true);
-        version.setPadding(12,8,12,8);
-        version.setBackground(round(cyan,25));
-        version.setTextColor(bg);
-        top.addView(version);
+        Button setting = button("⚙");
+        setting.setTextSize(21);
+        setting.setMinWidth(48);
+        setting.setOnClickListener(v ->
+            toast("Studio Settings নিচে রয়েছে।")
+        );
+        top.addView(setting);
 
         root.addView(top);
-        root.addView(space(20));
+        root.addView(space(17));
 
-        LinearLayout welcome = card();
+        LinearLayout welcome = dashboardCard(
+            Color.rgb(17,35,62),blue
+        );
+        welcome.setOrientation(0);
+        welcome.setGravity(Gravity.CENTER_VERTICAL);
 
-        welcome.addView(text(
-            "Welcome Back!",24,white,true
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(1);
+
+        words.addView(text(
+            "Welcome Back!",23,white,true
         ));
-
-        welcome.addView(space(5));
-
-        welcome.addView(text(
-            "তোমার AI Studio প্রস্তুত। কী কাজ করতে চাও?",
-            14,muted,false
+        words.addView(space(5));
+        words.addView(text(
+            "Your creativity starts here.",
+            12,muted,false
         ));
+        words.addView(space(12));
 
-        welcome.addView(space(15));
+        TextView ready = text(
+            "● SYSTEM READY",11,cyan,true
+        );
+        words.addView(ready);
 
-        rowText(welcome,"SYSTEM STATUS","● READY",cyan);
+        welcome.addView(words,
+            new LinearLayout.LayoutParams(0,-2,1));
+
+        TextView robot = text("🤖",57,white,true);
+        robot.setGravity(Gravity.CENTER);
+        welcome.addView(robot);
 
         root.addView(welcome);
-        root.addView(space(22));
+        root.addView(space(20));
     }
+
+
 
     void agents() {
         root.addView(section("YOUR AI AGENTS"));
+        root.addView(text(
+            "Choose your creative workspace",
+            12,muted,false
+        ));
+        root.addView(space(12));
 
-        agentCard(
-            "01  RESEARCH AI",
-            "Trending video research ও নতুন ভিডিও আইডিয়া।",
-            "RESEARCH","search",blue
-        );
+        LinearLayout row1 = dashboardRow();
+        row1.addView(agentTile(
+            "01","RESEARCH AI",
+            "Trending video research",
+            Color.rgb(255,75,85),
+            "⌕",() -> openAgent("RESEARCH")
+        ),new LinearLayout.LayoutParams(0,-2,1));
 
-        agentCard(
-            "02  FLOW AI CREATOR",
-            "Video Generator নির্বাচন ও ভিডিও তৈরির Workflow।",
-            "FLOW","video",cyan
-        );
+        row1.addView(space(10));
+        row1.addView(appTile(
+            "02","FLOW AI CREATOR",
+            "Video creation workspace",
+            Color.rgb(165,105,255),
+            true
+        ),new LinearLayout.LayoutParams(0,-2,1));
 
-        agentCard(
-            "03  EDITOR AI",
-            "Editor App নির্বাচন ও ভিডিও পাঠানোর ব্যবস্থা।",
-            "EDITOR","edit",Color.rgb(170,125,255)
-        );
+        root.addView(row1);
+        root.addView(space(10));
 
-        agentCard(
-            "04  AUTO PUBLISH",
-            "YouTube ও Facebook প্রকাশনার সেটিংস।",
-            "PUBLISH","upload",Color.rgb(255,170,80)
+        LinearLayout row2 = dashboardRow();
+        row2.addView(appTile(
+            "03","EDITOR AI",
+            "Video editing workspace",
+            Color.rgb(55,205,135),
+            false
+        ),new LinearLayout.LayoutParams(0,-2,1));
+
+        row2.addView(space(10));
+        row2.addView(agentTile(
+            "04","SEO AI",
+            "Titles, descriptions & tags",
+            Color.rgb(255,165,65),
+            "✦",() -> toast(
+                "SEO AI এখনো যুক্ত করা হয়নি।"
+            )
+        ),new LinearLayout.LayoutParams(0,-2,1));
+
+        root.addView(row2);
+        root.addView(space(12));
+
+        LinearLayout publish = dashboardCard(
+            Color.rgb(17,42,76),blue
         );
+        publish.setOrientation(0);
+        publish.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView play = text("▶",32,cyan,true);
+        publish.addView(play);
+        publish.addView(space(14));
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(1);
+        details.addView(text(
+            "YOUTUBE PUBLISHING",16,white,true
+        ));
+        details.addView(text(
+            "Manage your YouTube publishing workflow",
+            11,muted,false
+        ));
+        publish.addView(details,
+            new LinearLayout.LayoutParams(0,-2,1));
+
+        Button open = button("OPEN");
+        open.setOnClickListener(v -> openAgent("PUBLISH"));
+        publish.addView(open);
+
+        root.addView(publish);
+        root.addView(space(18));
+
+        root.addView(section("QUICK STATS"));
+
+        LinearLayout stats = dashboardRow();
+        stats.addView(statTile("0","Videos Created",cyan),
+            new LinearLayout.LayoutParams(0,-2,1));
+        stats.addView(space(9));
+        stats.addView(statTile("0","Videos Published",blue),
+            new LinearLayout.LayoutParams(0,-2,1));
+        stats.addView(space(9));
+        stats.addView(statTile("0","Saved Projects",
+            Color.rgb(170,125,255)),
+            new LinearLayout.LayoutParams(0,-2,1));
+        root.addView(stats);
+
+        root.addView(space(18));
+        root.addView(section("RECENT ACTIVITY"));
+
+        LinearLayout recent = dashboardCard(panel,cyan);
+        recent.addView(text(
+            "◷  No recent activity yet",
+            14,white,true
+        ));
+        recent.addView(space(5));
+        recent.addView(text(
+            "Your completed projects will appear here.",
+            12,muted,false
+        ));
+        root.addView(recent);
     }
+
+    LinearLayout dashboardRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(0);
+        row.setGravity(Gravity.TOP);
+        return row;
+    }
+
+    LinearLayout dashboardCard(int color,int accent) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(1);
+        c.setPadding(13,14,13,14);
+        c.setBackground(neonBackground(color,accent,17));
+        c.setElevation(5);
+        return c;
+    }
+
+    GradientDrawable neonBackground(
+        int color,int accent,int radius
+    ) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radius);
+        d.setStroke(2,accent);
+        return d;
+    }
+
+    LinearLayout agentTile(
+        String number,String title,String description,
+        int accent,String symbol,Runnable action
+    ) {
+        LinearLayout c = dashboardCard(panel,accent);
+        c.setMinimumHeight(145);
+
+        TextView icon = text(symbol,27,accent,true);
+        icon.setGravity(Gravity.CENTER);
+        c.addView(icon);
+
+        c.addView(space(5));
+        c.addView(text(number,10,accent,true));
+        c.addView(text(title,13,white,true));
+        c.addView(space(5));
+        c.addView(text(description,10,muted,false));
+        c.addView(space(10));
+
+        Button open = button("OPEN");
+        open.setTextSize(11);
+        open.setOnClickListener(v -> action.run());
+        c.addView(open);
+
+        return c;
+    }
+
+    LinearLayout appTile(
+        String number,String title,String description,
+        int accent,boolean generator
+    ) {
+        LinearLayout c = dashboardCard(panel,accent);
+        c.setMinimumHeight(145);
+
+        TextView icon = text(
+            generator ? "▶" : "✎",27,accent,true
+        );
+        icon.setGravity(Gravity.CENTER);
+        c.addView(icon);
+
+        c.addView(space(5));
+        c.addView(text(number,10,accent,true));
+        c.addView(text(title,13,white,true));
+        c.addView(space(4));
+        c.addView(text(description,10,muted,false));
+        c.addView(space(8));
+
+        String pkg = generator
+            ? getSelectedGenerator()
+            : getSelectedEditor();
+
+        String appName = generator
+            ? getSelectedGeneratorName()
+            : getSelectedEditorName();
+
+        if(pkg.isEmpty()) {
+            c.addView(text(
+                generator
+                    ? "Select Video Creator App"
+                    : "Select Video Editor App",
+                10,accent,true
+            ));
+        } else {
+            LinearLayout selected = new LinearLayout(this);
+            selected.setGravity(Gravity.CENTER_VERTICAL);
+
+            try {
+                ImageView appIcon = new ImageView(this);
+                appIcon.setImageDrawable(
+                    getPackageManager().getApplicationIcon(pkg)
+                );
+                selected.addView(appIcon,
+                    new LinearLayout.LayoutParams(30,30));
+            } catch(Exception ignored) {}
+
+            TextView name = text(appName,10,white,true);
+            name.setMaxLines(2);
+            selected.addView(name);
+            c.addView(selected);
+        }
+
+        Button change = button(
+            pkg.isEmpty() ? "SELECT APP" : "CHANGE APP"
+        );
+        change.setTextSize(10);
+        change.setOnClickListener(v -> {
+            if(generator) generatorScreen();
+            else editorScreen();
+        });
+        c.addView(change);
+
+        return c;
+    }
+
+    LinearLayout statTile(
+        String number,String label,int accent
+    ) {
+        LinearLayout c = dashboardCard(panel,accent);
+        c.setGravity(Gravity.CENTER);
+        c.addView(text(number,23,white,true));
+
+        TextView caption = text(label,10,muted,true);
+        caption.setGravity(Gravity.CENTER);
+        c.addView(caption);
+        return c;
+    }
+
+    void dashboardNavigation() {
+        root.addView(space(20));
+
+        LinearLayout nav = dashboardCard(
+            Color.rgb(10,22,42),cyan
+        );
+        nav.setOrientation(0);
+        nav.setGravity(Gravity.CENTER);
+
+        String[] labels = {
+            "⌂\nHome","⌕\nResearch",
+            "▶\nCreator","✎\nEditor","⚙\nSettings"
+        };
+
+        String[] agents = {
+            "HOME","RESEARCH","FLOW","EDITOR","SETTINGS"
+        };
+
+        for(int i=0;i<labels.length;i++) {
+            final String target = agents[i];
+            Button item = button(labels[i]);
+            item.setTextSize(10);
+            item.setPadding(2,8,2,8);
+            item.setBackgroundColor(Color.TRANSPARENT);
+            item.setOnClickListener(v -> {
+                if(target.equals("HOME")) showHome();
+                else if(target.equals("SETTINGS"))
+                    toast("Studio Settings নিচে রয়েছে।");
+                else openAgent(target);
+            });
+
+            nav.addView(item,
+                new LinearLayout.LayoutParams(0,-2,1));
+        }
+
+        root.addView(nav);
+        root.addView(space(10));
+
+        TextView footer = text(
+            "♛  AKASH AI STUDIO\nPowering Your Creativity",
+            11,cyan,true
+        );
+        footer.setGravity(Gravity.CENTER);
+        root.addView(footer);
+    }
+
 
     void agentCard(
         String name,String description,

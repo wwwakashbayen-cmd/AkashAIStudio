@@ -17,6 +17,8 @@
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:label="Akash AI Studio"
+        android:icon="@drawable/ic_akash_logo"
+        android:roundIcon="@drawable/ic_akash_logo"
         android:allowBackup="true"
         android:supportsRtl="true">
 
